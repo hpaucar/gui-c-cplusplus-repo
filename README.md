@@ -24,6 +24,13 @@ distintas. Cada estudiante elige la que le resulte más cómoda.
 | `T04_formulario_persona` | Formulario de una persona con validación |
 | `T05_mini_agenda` | Mini agenda (nombre, edad, teléfono, dirección) con **lista enlazada simple** |
 
+## Ejercicios
+
+En [ejercicios-GUI](ejercicios-GUI/) hay **5 ejercicios** con lógica de
+negocio, de fácil a difícil (control de aforo, nota final, boleta de
+venta, cuenta de ahorros y biblioteca con lista enlazada). Se resuelven
+con cualquiera de las tres bibliotecas.
+
 ## ¿Cuál elegir?
 
 | | raylib + raygui | FLTK | GTK4 |
