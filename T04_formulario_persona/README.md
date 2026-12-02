@@ -60,34 +60,63 @@ El archivo está dividido en dos partes:
 
 | Parte | Funciones | ¿Usa raylib? |
 |-------|-----------|--------------|
-| Lógica | `Persona_limpiar`, `Persona_validar`, `Es_telefono` | No |
+| Lógica | `Persona_vacia`, `Persona_validar`, `Es_telefono` | No |
 | Interfaz | `Dibujar_formulario`, `Dibujar_ficha`, `Alternar_campo` | Sí |
 
 Las funciones de lógica se pueden probar sin abrir ninguna ventana.
 
-### 3. Recorrer una cadena con un puntero
+### 3. Todo por valor
+
+Ninguna función usa punteros. Cada una recibe copias y **devuelve** su
+resultado:
 
 ```c
-for (c = texto; *c != '\0'; c++) {
-   if (*c < '0' || *c > '9') return false;
-   largo++;
+Persona    Persona_vacia(void);                 /* devuelve una persona nueva   */
+int        Persona_validar(Persona p);          /* devuelve VALIDA o un error   */
+Formulario Dibujar_formulario(Formulario f);    /* devuelve el formulario nuevo */
+
+form = Dibujar_formulario(form);
+```
+
+### 4. Códigos de error y un arreglo de mensajes
+
+```c
+enum { VALIDA, ERROR_NOMBRE, ERROR_EDAD, ERROR_TELEFONO, ERROR_DIRECCION };
+
+const char MENSAJES[][TAM_MENSAJE] = { "Persona guardada correctamente", ... };
+
+resultado = Persona_validar(form.p);
+DrawText(MENSAJES[resultado], ...);
+```
+
+### 5. Recorrer una cadena con un índice
+
+```c
+while (texto[i] != '\0') {
+   if (texto[i] < '0' || texto[i] > '9') return false;
+   i++;
 }
 ```
 
-### 4. Copiar un struct
+### 6. Copiar un struct
 
 ```c
-guardada = borrador;   /* Copia los cuatro campos de una vez */
+guardada = form.p;   /* Copia los cuatro campos de una vez */
 ```
 
-### 5. Un solo campo activo
+### 7. Un solo campo activo
 
-La variable `campo_activo` guarda qué campo está en modo edición
-(`CAMPO_NOMBRE`, `CAMPO_EDAD`, ...) o `SIN_CAMPO`. Así nunca hay dos
-campos recibiendo teclas al mismo tiempo.
+El campo `campo_activo` del formulario guarda qué campo está en modo
+edición (`CAMPO_NOMBRE`, `CAMPO_EDAD`, ...) o `SIN_CAMPO`. Así nunca hay
+dos campos recibiendo teclas al mismo tiempo.
+
+`GuiValueBox(..., &f.p.edad, ...)` pide `&` porque así funciona raygui;
+nuestras funciones no usan punteros.
 
 ## Ejercicios
 
-1. Agregue el campo `correo` y valide que contenga `@` (pista: `strchr`).
-2. No permita nombres de menos de 3 letras.
+1. Agregue el campo `correo` y valide que contenga `@` (con un ciclo
+   que recorra la cadena con un índice).
+2. No permita nombres de menos de 3 letras (agregue un nuevo código de
+   error y su mensaje).
 3. Agregue un `GuiCheckBox` "Es estudiante" (campo `bool` en `Persona`).

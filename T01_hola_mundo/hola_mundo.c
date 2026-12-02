@@ -39,7 +39,7 @@
 #define ALTO_VENTANA  450
 
 /* Prototipos */
-void Dibujar_saludo(const char *mensaje, int x, int y);
+void Dibujar_saludo(const char mensaje[], int x, int y);
 
 /*-------------------------------------------------------------------*/
 int main(void) {
@@ -81,12 +81,13 @@ int main(void) {
 /*-------------------------------------------------------------------
  * Función:      Dibujar_saludo
  * Propósito:    Dibujar un mensaje dentro de un rectángulo de color.
- * Args entrada: mensaje: cadena a mostrar (no se modifica: const)
+ * Args entrada: mensaje: cadena (arreglo de char) a mostrar;
+ *                        const indica que no se modifica
  *               x, y:    esquina superior izquierda del texto
  * Notas:        MeasureText devuelve el ancho en píxeles del texto,
  *               así el rectángulo se ajusta al largo del mensaje.
  */
-void Dibujar_saludo(const char *mensaje, int x, int y) {
+void Dibujar_saludo(const char mensaje[], int x, int y) {
    int tam_fuente = 22;
    int ancho = MeasureText(mensaje, tam_fuente);
 

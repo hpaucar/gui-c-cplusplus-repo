@@ -19,11 +19,13 @@
  * Salida:    El valor del contador, su paridad y la posición del ratón.
  *
  * Notas:
- * 1.  Las funciones Incrementar, Decrementar y Reiniciar reciben un
- *     PUNTERO al contador (int *). Así pueden modificar la variable
- *     de main. Si recibieran un int, solo cambiarían una copia.
- * 2.  En la llamada se pasa la dirección de la variable: &contador.
- * 3.  El contador no baja de VALOR_MINIMO ni sube de VALOR_MAXIMO.
+ * 1.  Las funciones reciben los argumentos POR VALOR: trabajan con una
+ *     copia del contador. Por eso Incrementar y Decrementar DEVUELVEN
+ *     el nuevo valor, y main lo guarda con una asignación:
+ *        contador = Incrementar(contador, VALOR_MAXIMO);
+ * 2.  El contador no baja de VALOR_MINIMO ni sube de VALOR_MAXIMO.
+ * 3.  GuiMessageBox devuelve -1 mientras nadie responde, 0 si se
+ *     cierra con la X, y 1, 2, ... según el botón pulsado.
  */
 #include <stdbool.h>
 #include "raylib.h"
@@ -37,9 +39,8 @@
 #define VALOR_MAXIMO  100
 
 /* Prototipos */
-void Incrementar(int *contador_p, int maximo);
-void Decrementar(int *contador_p, int minimo);
-void Reiniciar(int *contador_p);
+int  Incrementar(int contador, int maximo);
+int  Decrementar(int contador, int minimo);
 bool Es_par(int valor);
 
 /*-------------------------------------------------------------------*/
@@ -55,8 +56,8 @@ int main(void) {
 
    while (!WindowShouldClose()) {
       /* 1. Actualizar: eventos del teclado */
-      if (IsKeyPressed(KEY_UP))   Incrementar(&contador, VALOR_MAXIMO);
-      if (IsKeyPressed(KEY_DOWN)) Decrementar(&contador, VALOR_MINIMO);
+      if (IsKeyPressed(KEY_UP))   contador = Incrementar(contador, VALOR_MAXIMO);
+      if (IsKeyPressed(KEY_DOWN)) contador = Decrementar(contador, VALOR_MINIMO);
       if (IsKeyPressed(KEY_R))    confirmar_reinicio = true;
       raton = GetMousePosition();
 
@@ -66,20 +67,20 @@ int main(void) {
          DrawText("Contador con eventos", 220, 30, 36, DARKBLUE);
 
          /* Valor del contador, centrado */
-         const char *texto = TextFormat("%d", contador);
-         DrawText(texto, (ANCHO_VENTANA - MeasureText(texto, 80)) / 2, 100, 80,
-                  Es_par(contador) ? DARKGREEN : MAROON);
+         DrawText(TextFormat("%d", contador),
+                  (ANCHO_VENTANA - MeasureText(TextFormat("%d", contador), 80)) / 2,
+                  100, 80, Es_par(contador) ? DARKGREEN : MAROON);
          DrawText(Es_par(contador) ? "(par)" : "(impar)", 365, 190, 20, GRAY);
 
          /* Mientras el MessageBox está abierto, los botones se bloquean */
          if (confirmar_reinicio) GuiLock();
 
          if (GuiButton((Rectangle){ 180, 240, 120, 50 }, "-1"))
-            Decrementar(&contador, VALOR_MINIMO);
+            contador = Decrementar(contador, VALOR_MINIMO);
          if (GuiButton((Rectangle){ 340, 240, 120, 50 }, "Reiniciar"))
             confirmar_reinicio = true;
          if (GuiButton((Rectangle){ 500, 240, 120, 50 }, "+1"))
-            Incrementar(&contador, VALOR_MAXIMO);
+            contador = Incrementar(contador, VALOR_MAXIMO);
 
          GuiUnlock();
 
@@ -92,7 +93,7 @@ int main(void) {
             respuesta = GuiMessageBox((Rectangle){ 250, 140, 300, 160 },
                                       "Confirmar", "¿Reiniciar el contador?",
                                       "Sí;No");
-            if (respuesta == 1) Reiniciar(&contador);
+            if (respuesta == 1) contador = 0;
             if (respuesta >= 0) confirmar_reinicio = false;  /* Sí, No o X */
          }
       EndDrawing();
@@ -105,36 +106,30 @@ int main(void) {
 
 /*-------------------------------------------------------------------
  * Función:      Incrementar
- * Propósito:    Sumar 1 al contador sin pasar del máximo.
- * Args entrada: maximo: valor más alto permitido
- * Args ent/sal: contador_p: puntero al contador que se modifica
+ * Propósito:    Calcular el contador más 1, sin pasar del máximo.
+ * Args entrada: contador: valor actual
+ *               maximo:   valor más alto permitido
+ * Valor retorno: el nuevo valor del contador
  */
-void Incrementar(int *contador_p, int maximo) {
-   if (*contador_p < maximo)
-      (*contador_p)++;      /* Los paréntesis son necesarios */
+int Incrementar(int contador, int maximo) {
+   if (contador < maximo)
+      contador++;           /* Cambia la copia local */
+   return contador;         /* main recibe el nuevo valor */
 }  /* Incrementar */
 
 
 /*-------------------------------------------------------------------
  * Función:      Decrementar
- * Propósito:    Restar 1 al contador sin bajar del mínimo.
- * Args entrada: minimo: valor más bajo permitido
- * Args ent/sal: contador_p: puntero al contador que se modifica
+ * Propósito:    Calcular el contador menos 1, sin bajar del mínimo.
+ * Args entrada: contador: valor actual
+ *               minimo:   valor más bajo permitido
+ * Valor retorno: el nuevo valor del contador
  */
-void Decrementar(int *contador_p, int minimo) {
-   if (*contador_p > minimo)
-      (*contador_p)--;
+int Decrementar(int contador, int minimo) {
+   if (contador > minimo)
+      contador--;
+   return contador;
 }  /* Decrementar */
-
-
-/*-------------------------------------------------------------------
- * Función:      Reiniciar
- * Propósito:    Poner el contador en cero.
- * Args salida:  contador_p: puntero al contador
- */
-void Reiniciar(int *contador_p) {
-   *contador_p = 0;
-}  /* Reiniciar */
 
 
 /*-------------------------------------------------------------------

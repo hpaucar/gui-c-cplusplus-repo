@@ -13,10 +13,16 @@ programación orientada a objetos.**
 | Tutorial | Qué se aprende | Widgets de raygui |
 |----------|----------------|-------------------|
 | [T01_hola_mundo](T01_hola_mundo/) | Ventana, ciclo principal, primer botón | `GuiLabel`, `GuiButton` |
-| [T02_botones_eventos](T02_botones_eventos/) | Eventos de ratón y teclado, punteros a `int` | `GuiButton`, `GuiMessageBox`, `GuiStatusBar` |
-| [T03_controles_entrada](T03_controles_entrada/) | Widgets de entrada, `struct` y punteros a `struct` | `GuiTextBox`, `GuiSlider`, `GuiSpinner`, `GuiComboBox`, `GuiCheckBox`, `GuiToggle` |
+| [T02_botones_eventos](T02_botones_eventos/) | Eventos de ratón y teclado, paso por valor y `return` | `GuiButton`, `GuiMessageBox`, `GuiStatusBar` |
+| [T03_controles_entrada](T03_controles_entrada/) | Widgets de entrada, `struct` por valor | `GuiTextBox`, `GuiSlider`, `GuiSpinner`, `GuiComboBox`, `GuiCheckBox`, `GuiToggle` |
 | [T04_formulario_persona](T04_formulario_persona/) | Formulario de una persona y validación | `GuiTextBox`, `GuiValueBox`, `GuiPanel`, `GuiGroupBox` |
-| [T05_mini_agenda](T05_mini_agenda/) | Mini agenda con **lista enlazada simple** | `GuiListViewEx` y todos los anteriores |
+| [T05_mini_agenda](T05_mini_agenda/) | Mini agenda con **lista enlazada simple** (punteros) | `GuiListViewEx` y todos los anteriores |
+
+**Regla de los punteros:** en T01 a T04 todas nuestras funciones
+reciben sus argumentos **por valor** y devuelven el resultado con
+`return`. Los punteros aparecen solo en T05, y solo en las funciones de
+la lista enlazada. Algunos widgets de raygui piden `&variable`: es una
+regla de la biblioteca, no de nuestras funciones.
 
 Cada carpeta tiene su código, su `Makefile`, su `README.md` y una
 captura de pantalla (`captura.png`).

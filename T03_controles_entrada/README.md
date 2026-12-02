@@ -5,7 +5,8 @@
 ## Objetivo
 
 Conocer los widgets de entrada de raygui y guardar todos sus valores en
-un `struct`, que se pasa a las funciones con un **puntero**.
+un `struct`, que se pasa a las funciones **por valor** y se devuelve
+con `return`.
 
 ## Archivos
 
@@ -58,37 +59,41 @@ typedef struct {
 } Estado;
 ```
 
-`main` declara una sola variable `Estado estado;` y pasa su dirección:
-`Dibujar_controles(&estado);`.
+`main` declara una sola variable `Estado estado;`.
 
-### 2. El operador flecha
-
-Con un puntero a struct, `e->radio` es lo mismo que `(*e).radio`.
-
-### 3. `const` indica "solo lectura"
+### 2. Un struct se pasa y se devuelve por valor
 
 ```c
-void Dibujar_controles(Estado *e);            /* modifica el estado */
-void Dibujar_vista_previa(const Estado *e);   /* solo lo lee        */
+Estado Dibujar_controles(Estado e);     /* recibe una copia, devuelve la copia cambiada */
+void   Dibujar_vista_previa(Estado e);  /* solo lee la copia                            */
+
+estado = Dibujar_controles(estado);     /* main guarda el estado nuevo */
+Dibujar_vista_previa(estado);
 ```
 
-### 4. Los widgets escriben a través de punteros
+Al pasar o devolver un struct se copian **todos** sus campos, incluso
+el arreglo `texto`. Los campos se leen con el punto: `e.radio`.
+
+### 3. Una regla de raygui: algunos widgets piden `&`
 
 ```c
-GuiSlider(..., &e->radio, 20, 120);
+GuiSlider(..., &e.radio, 20, 120);
 ```
 
-raygui recibe la dirección del campo y guarda ahí el nuevo valor.
+`GuiSlider`, `GuiSpinner`, `GuiComboBox`, `GuiCheckBox` y `GuiToggle`
+necesitan saber **dónde** guardar el nuevo valor, por eso reciben
+`&campo`. Es una regla de la biblioteca raygui. **Nuestras funciones no
+usan punteros**: los punteros se estudian en T05.
 
-### 5. Modo edición de un GuiTextBox
+### 4. Modo edición de un GuiTextBox
 
 Un cuadro de texto acepta teclas solo cuando está en modo edición.
 `GuiTextBox` devuelve 1 al hacer clic sobre él (o al pulsar ENTER), y
 el programa alterna una variable `bool`:
 
 ```c
-if (GuiTextBox(r, e->texto, TAM_TEXTO, e->editando_texto))
-   e->editando_texto = !e->editando_texto;
+if (GuiTextBox(r, e.texto, TAM_TEXTO, e.editando_texto))
+   e.editando_texto = !e.editando_texto;
 ```
 
 ## Ejercicios

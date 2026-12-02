@@ -8,18 +8,21 @@
  *            main.c con:  #include "agenda.h"
  *
  * Notas:
- * 1.  La lista enlazada simple se representa con un puntero al primer
+ * 1.  Los PUNTEROS se usan solo en la lista enlazada (funciones
+ *     Lista_...). Las funciones de Persona reciben y devuelven valores,
+ *     como en los tutoriales T01 a T04.
+ * 2.  La lista enlazada simple se representa con un puntero al primer
  *     nodo (la "cabeza"). Una lista vacía es un puntero NULL:
  *
  *        cabeza -> [Persona|sig] -> [Persona|sig] -> [Persona|sig] -> NULL
  *
- * 2.  Las funciones que pueden CAMBIAR la cabeza (insertar en una lista
+ * 3.  Las funciones que pueden CAMBIAR la cabeza (insertar en una lista
  *     vacía, eliminar el primer nodo, liberar) reciben "Nodo **cabeza_p",
  *     es decir, la dirección del puntero cabeza. Las que solo recorren
  *     la lista reciben "Nodo *cabeza".
- * 3.  Este archivo NO usa raylib ni raygui: la lógica de la agenda es
+ * 4.  Este archivo NO usa raylib ni raygui: la lógica de la agenda es
  *     independiente de la interfaz gráfica.
- * 4.  Los #ifndef / #define / #endif evitan que el archivo se incluya
+ * 5.  Los #ifndef / #define / #endif evitan que el archivo se incluya
  *     dos veces en el mismo .c.
  */
 #ifndef AGENDA_H
@@ -30,6 +33,7 @@
 #define TAM_NOMBRE     50
 #define TAM_TELEFONO   16
 #define TAM_DIRECCION  80
+#define TAM_MENSAJE    64
 #define EDAD_MAXIMA    120
 
 typedef struct {
@@ -40,22 +44,29 @@ typedef struct {
 } Persona;
 
 typedef struct Nodo {
-   Persona      dato;   /* Datos de una persona            */
+   Persona      dato;   /* Datos de una persona                   */
    struct Nodo *sig;    /* Siguiente nodo, o NULL si es el último */
 } Nodo;
 
-/* Funciones sobre una persona */
-void     Persona_limpiar(Persona *p);
-bool     Persona_validar(const Persona *p, char mensaje[], int tam_mensaje);
-bool     Es_telefono(const char *texto);
+/* Resultados de Persona_validar (posiciones de MENSAJES_VALIDACION) */
+enum { VALIDA, ERROR_NOMBRE, ERROR_EDAD, ERROR_TELEFONO, ERROR_DIRECCION };
+extern const char MENSAJES_VALIDACION[][TAM_MENSAJE];
 
-/* Funciones sobre la lista enlazada simple */
-bool     Lista_insertar_final(Nodo **cabeza_p, const Persona *p);
-bool     Lista_eliminar(Nodo **cabeza_p, int posicion);
-Persona *Lista_obtener(Nodo *cabeza, int posicion);
-int      Lista_contar(Nodo *cabeza);
-int      Lista_buscar(Nodo *cabeza, const char *texto);
-int      Lista_nombres(Nodo *cabeza, const char *nombres[], int max);
-void     Lista_liberar(Nodo **cabeza_p);
+/* Funciones sobre una persona: solo valores */
+Persona Persona_vacia(void);
+Persona Persona_crear(const char nombre[], int edad, const char telefono[],
+                      const char direccion[]);
+int     Persona_validar(Persona p);
+bool    Es_telefono(const char texto[]);
+
+/* Funciones sobre la lista enlazada simple: punteros */
+bool    Lista_insertar_final(Nodo **cabeza_p, Persona p);
+bool    Lista_eliminar(Nodo **cabeza_p, int posicion);
+void    Lista_liberar(Nodo **cabeza_p);
+Persona Lista_obtener(Nodo *cabeza, int posicion);
+bool    Lista_actualizar(Nodo *cabeza, int posicion, Persona p);
+int     Lista_contar(Nodo *cabeza);
+int     Lista_buscar(Nodo *cabeza, const char texto[]);
+int     Lista_nombres(Nodo *cabeza, const char *nombres[], int max);
 
 #endif

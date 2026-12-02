@@ -5,7 +5,8 @@
 ## Objetivo
 
 Responder a **eventos** del ratón (botones de raygui) y del teclado, y
-modificar una variable desde una función usando un **puntero**.
+cambiar una variable usando funciones que reciben **valores** y
+**devuelven** el resultado.
 
 ## Archivos
 
@@ -35,25 +36,24 @@ En los dos sistemas también puede usar `make run`.
 
 ## Conceptos
 
-### 1. Paso por referencia con punteros
+### 1. Paso por valor y valor de retorno
 
 ```c
-void Incrementar(int *contador_p, int maximo) {
-   if (*contador_p < maximo)
-      (*contador_p)++;
+int Incrementar(int contador, int maximo) {
+   if (contador < maximo)
+      contador++;          /* Cambia la COPIA local */
+   return contador;        /* Devuelve el nuevo valor */
 }
 
-Incrementar(&contador, VALOR_MAXIMO);   /* Se pasa la DIRECCIÓN */
+contador = Incrementar(contador, VALOR_MAXIMO);
 ```
 
-| Expresión | Significado |
-|-----------|-------------|
-| `&contador` | dirección de la variable `contador` |
-| `contador_p` | puntero: guarda esa dirección |
-| `*contador_p` | el valor que está en esa dirección |
+La función recibe una **copia** de `contador`. Cambiar la copia no
+cambia la variable de `main`. Por eso la función **devuelve** el nuevo
+valor y `main` lo guarda con una asignación.
 
-Si la función recibiera `int contador`, cambiaría solo una **copia** y
-el valor en `main` no cambiaría.
+Si se escribe solo `Incrementar(contador, VALOR_MAXIMO);` (sin
+`contador =`), el resultado se pierde y el contador no cambia.
 
 ### 2. Eventos del teclado
 
@@ -74,5 +74,6 @@ ventana está abierta.
 ## Ejercicios
 
 1. Agregue botones "+10" y "-10".
-2. Cambie `Incrementar` para que reciba el paso: `Incrementar(&contador, 5, VALOR_MAXIMO)`.
-3. Escriba `void Intercambiar(int *a, int *b)` y úsela con dos contadores.
+2. Cambie `Incrementar` para que reciba el paso: `contador = Incrementar(contador, 5, VALOR_MAXIMO);`.
+3. Escriba `int Limitar(int valor, int minimo, int maximo)` y úsela
+   dentro de `Incrementar` y `Decrementar`.

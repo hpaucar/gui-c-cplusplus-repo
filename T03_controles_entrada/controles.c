@@ -16,19 +16,21 @@
  * Uso:       Ubuntu:  ./controles
  *            Windows: .\controles.exe
  *
- * Entrada:   Texto, tamaño, número de lados, color, relleno y borde.
+ * Entrada:   Texto, tamaño, número de lados, color, relleno y fondo.
  * Salida:    Una vista previa de la figura con el texto escrito.
  *
  * Notas:
  * 1.  Todo el estado de la pantalla se guarda en un struct Estado.
- *     main crea UNA variable Estado y pasa su dirección (&estado) a
- *     las funciones.
- * 2.  Dibujar_controles recibe "Estado *e" porque MODIFICA el estado.
- *     Dibujar_vista_previa recibe "const Estado *e" porque solo lo LEE.
- * 3.  Con un puntero a struct se usa el operador flecha:
- *        e->radio   es lo mismo que   (*e).radio
- * 4.  Los widgets de raygui reciben punteros a los campos, por ejemplo
- *     GuiSlider(..., &e->radio, ...), para poder escribir en ellos.
+ * 2.  Las funciones reciben el struct POR VALOR (una copia).
+ *     Dibujar_controles cambia su copia y la DEVUELVE; main la guarda:
+ *        estado = Dibujar_controles(estado);
+ *     Dibujar_vista_previa solo lee el estado y no devuelve nada.
+ * 3.  Al asignar o devolver un struct se copian TODOS sus campos,
+ *     incluso el arreglo texto.
+ * 4.  Algunos widgets de raygui (GuiSlider, GuiSpinner, GuiComboBox,
+ *     GuiCheckBox, GuiToggle) piden la dirección de la variable que
+ *     cambian: &e.radio. Es una regla de la biblioteca raygui; nuestras
+ *     funciones no usan punteros.
  * 5.  Un GuiTextBox solo acepta teclas cuando está en "modo edición".
  *     Al hacer clic sobre él (o pulsar ENTER) devuelve 1 y se alterna
  *     ese modo.
@@ -55,10 +57,10 @@ typedef struct {
 } Estado;
 
 /* Prototipos */
-void  Inicializar_estado(Estado *e);
-void  Dibujar_controles(Estado *e);
-void  Dibujar_vista_previa(const Estado *e);
-Color Color_elegido(int indice);
+Estado Estado_inicial(void);
+Estado Dibujar_controles(Estado e);
+void   Dibujar_vista_previa(Estado e);
+Color  Color_elegido(int indice);
 
 /*-------------------------------------------------------------------*/
 int main(void) {
@@ -68,13 +70,13 @@ int main(void) {
    SetTargetFPS(60);
    GuiSetStyle(DEFAULT, TEXT_SIZE, 18);
 
-   Inicializar_estado(&estado);
+   estado = Estado_inicial();
 
    while (!WindowShouldClose()) {
       BeginDrawing();
          ClearBackground(RAYWHITE);
-         Dibujar_controles(&estado);
-         Dibujar_vista_previa(&estado);
+         estado = Dibujar_controles(estado);   /* Recibe el estado nuevo */
+         Dibujar_vista_previa(estado);
       EndDrawing();
    }
 
@@ -84,80 +86,87 @@ int main(void) {
 
 
 /*-------------------------------------------------------------------
- * Función:      Inicializar_estado
- * Propósito:    Dar valores iniciales a todos los campos del estado.
- * Args salida:  e: puntero al estado que se inicializa
+ * Función:      Estado_inicial
+ * Propósito:    Crear un estado con los valores iniciales.
+ * Valor retorno: el estado inicial
  */
-void Inicializar_estado(Estado *e) {
-   TextCopy(e->texto, "raygui");
-   e->editando_texto = false;
-   e->radio          = 80.0f;
-   e->lados          = 6;
-   e->editando_lados = false;
-   e->indice_color   = 0;
-   e->relleno        = true;
-   e->modo_oscuro    = false;
-}  /* Inicializar_estado */
+Estado Estado_inicial(void) {
+   Estado e;
+
+   TextCopy(e.texto, "raygui");
+   e.editando_texto = false;
+   e.radio          = 80.0f;
+   e.lados          = 6;
+   e.editando_lados = false;
+   e.indice_color   = 0;
+   e.relleno        = true;
+   e.modo_oscuro    = false;
+   return e;
+}  /* Estado_inicial */
 
 
 /*-------------------------------------------------------------------
  * Función:      Dibujar_controles
  * Propósito:    Dibujar el panel de controles y guardar en el estado
  *               los valores que el usuario cambia.
- * Args ent/sal: e: puntero al estado de la pantalla
+ * Args entrada: e: copia del estado actual
+ * Valor retorno: el estado con los cambios del usuario
  */
-void Dibujar_controles(Estado *e) {
+Estado Dibujar_controles(Estado e) {
    GuiGroupBox((Rectangle){ 20, 20, 320, 410 }, "Controles");
 
    GuiLabel((Rectangle){ 40, 40, 280, 24 }, "Texto (GuiTextBox):");
-   if (GuiTextBox((Rectangle){ 40, 66, 280, 34 }, e->texto, TAM_TEXTO,
-                  e->editando_texto))
-      e->editando_texto = !e->editando_texto;
+   if (GuiTextBox((Rectangle){ 40, 66, 280, 34 }, e.texto, TAM_TEXTO,
+                  e.editando_texto))
+      e.editando_texto = !e.editando_texto;
 
    GuiLabel((Rectangle){ 40, 110, 280, 24 },
-            TextFormat("Tamaño (GuiSlider): %.0f", e->radio));
-   GuiSlider((Rectangle){ 60, 136, 220, 24 }, "20", "120", &e->radio, 20, 120);
+            TextFormat("Tamaño (GuiSlider): %.0f", e.radio));
+   GuiSlider((Rectangle){ 60, 136, 220, 24 }, "20", "120", &e.radio, 20, 120);
 
    GuiLabel((Rectangle){ 40, 170, 280, 24 }, "Lados (GuiSpinner):");
-   if (GuiSpinner((Rectangle){ 40, 196, 280, 34 }, NULL, &e->lados, 3, 12,
-                  e->editando_lados))
-      e->editando_lados = !e->editando_lados;
+   if (GuiSpinner((Rectangle){ 40, 196, 280, 34 }, NULL, &e.lados, 3, 12,
+                  e.editando_lados))
+      e.editando_lados = !e.editando_lados;
 
    GuiLabel((Rectangle){ 40, 240, 280, 24 }, "Color (GuiComboBox):");
    GuiComboBox((Rectangle){ 40, 266, 280, 34 }, "Azul;Rojo;Verde;Naranja",
-               &e->indice_color);
+               &e.indice_color);
 
    GuiCheckBox((Rectangle){ 40, 320, 24, 24 }, "Relleno (GuiCheckBox)",
-               &e->relleno);
+               &e.relleno);
 
    GuiToggle((Rectangle){ 40, 370, 280, 40 },
-             e->modo_oscuro ? "Fondo oscuro (GuiToggle)" : "Fondo claro (GuiToggle)",
-             &e->modo_oscuro);
+             e.modo_oscuro ? "Fondo oscuro (GuiToggle)" : "Fondo claro (GuiToggle)",
+             &e.modo_oscuro);
+
+   return e;   /* Devuelve la copia modificada */
 }  /* Dibujar_controles */
 
 
 /*-------------------------------------------------------------------
  * Función:      Dibujar_vista_previa
  * Propósito:    Dibujar la figura y el texto según el estado actual.
- * Args entrada: e: puntero al estado (solo lectura)
+ * Args entrada: e: copia del estado (solo se lee)
  */
-void Dibujar_vista_previa(const Estado *e) {
+void Dibujar_vista_previa(Estado e) {
    Rectangle panel  = { 360, 20, 420, 410 };
    Vector2   centro = { panel.x + panel.width / 2, panel.y + 190 };
-   Color     color  = Color_elegido(e->indice_color);
-   Color     fondo  = e->modo_oscuro ? DARKGRAY : LIGHTGRAY;
-   Color     letra  = e->modo_oscuro ? RAYWHITE : BLACK;
+   Color     color  = Color_elegido(e.indice_color);
+   Color     fondo  = e.modo_oscuro ? DARKGRAY : LIGHTGRAY;
+   Color     letra  = e.modo_oscuro ? RAYWHITE : BLACK;
+   int       ancho;
 
    DrawRectangleRec(panel, fondo);
    DrawText("Vista previa", (int) panel.x + 10, (int) panel.y + 10, 20, letra);
 
-   if (e->relleno)
-      DrawPoly(centro, e->lados, e->radio, 0.0f, color);
+   if (e.relleno)
+      DrawPoly(centro, e.lados, e.radio, 0.0f, color);
    else
-      DrawPolyLinesEx(centro, e->lados, e->radio, 0.0f, 4.0f, color);
+      DrawPolyLinesEx(centro, e.lados, e.radio, 0.0f, 4.0f, color);
 
-   int ancho = MeasureText(e->texto, 24);
-   DrawText(e->texto, (int) centro.x - ancho / 2, (int) panel.y + 340, 24, letra);
+   ancho = MeasureText(e.texto, 24);
+   DrawText(e.texto, (int) centro.x - ancho / 2, (int) panel.y + 340, 24, letra);
 }  /* Dibujar_vista_previa */
 
 

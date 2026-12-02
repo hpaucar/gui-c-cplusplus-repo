@@ -24,15 +24,19 @@
  * 1.  La lista vive en la variable "lista" de main (Nodo *). Al
  *     principio vale NULL: la agenda está vacía.
  * 2.  main.c solo se ocupa de la INTERFAZ. Toda operación sobre los
- *     datos se hace llamando a las funciones de agenda.c.
- * 3.  "Editar" copia la persona seleccionada al formulario.
- *     "Guardar cambios" escribe el formulario sobre esa persona usando
- *     el puntero que devuelve Lista_obtener.
- * 4.  La vista muestra hasta MAX_VISTA nombres; la lista enlazada no
+ *     datos se hace llamando a las funciones Lista_... de agenda.c.
+ *     Esas son las ÚNICAS funciones que reciben punteros.
+ * 3.  Las funciones de este archivo reciben valores y devuelven el
+ *     resultado, como en T04:  form = Dibujar_formulario(form);
+ * 4.  "Editar" copia la persona seleccionada al formulario.
+ *     "Guardar cambios" la escribe de nuevo en la lista con
+ *     Lista_actualizar.
+ * 5.  La vista muestra hasta MAX_VISTA nombres; la lista enlazada no
  *     tiene ese límite.
+ * 6.  Algunos widgets de raygui piden direcciones (&scroll, &f.p.edad).
+ *     Es una regla de la biblioteca raygui.
  */
 #include <stdbool.h>
-#include <stdio.h>
 #include "raylib.h"
 #include "agenda.h"
 
@@ -41,34 +45,35 @@
 
 #define ANCHO_VENTANA 960
 #define ALTO_VENTANA  540
-#define TAM_MENSAJE   64
-#define TAM_BUSQUEDA  TAM_NOMBRE
 #define MAX_VISTA     200
 
 /* Campos de texto que pueden estar en modo edición */
 enum { SIN_CAMPO = -1, CAMPO_BUSQUEDA, CAMPO_NOMBRE, CAMPO_EDAD,
        CAMPO_TELEFONO, CAMPO_DIRECCION };
 
+typedef struct {
+   Persona p;                       /* Persona que se está escribiendo */
+   char    busqueda[TAM_NOMBRE];    /* Texto del cuadro de búsqueda    */
+   int     campo_activo;            /* Campo en modo edición           */
+} Formulario;
+
 /* Prototipos */
-void Cargar_ejemplos(Nodo **cabeza_p);
-void Crear_persona(Persona *p, const char *nombre, int edad,
-                   const char *telefono, const char *direccion);
-void Dibujar_ficha(const Persona *p);
-void Dibujar_formulario(Persona *borrador, int *campo_activo_p);
-void Alternar_campo(int *campo_activo_p, int campo);
-void Poner_mensaje(char mensaje[], const char *texto, bool *error_p, bool es_error);
+void       Cargar_ejemplos(Nodo **cabeza_p);
+Formulario Formulario_vacio(void);
+Formulario Dibujar_formulario(Formulario f);
+void       Dibujar_ficha(Persona p, bool hay_seleccion);
+int        Alternar_campo(int campo_activo, int campo);
 
 /*-------------------------------------------------------------------*/
 int main(void) {
    Nodo       *lista = NULL;             /* Lista enlazada vacía     */
-   Persona     borrador;                 /* Datos del formulario     */
-   Persona    *elegida;                  /* Persona seleccionada     */
-   const char *nombres[MAX_VISTA];       /* Punteros para la vista   */
+   Formulario  form;
+   const char *nombres[MAX_VISTA];       /* Nombres para la vista    */
    int         cantidad;
    int         seleccion = -1;           /* -1: nada seleccionado    */
+   bool        hay_seleccion;
    int         scroll = 0, foco = -1;    /* Usados por GuiListViewEx */
-   int         campo_activo = SIN_CAMPO;
-   char        busqueda[TAM_BUSQUEDA] = "";
+   int         resultado;
    char        mensaje[TAM_MENSAJE] = "Bienvenido a la mini agenda";
    bool        error = false;
    bool        confirmar_borrado = false;
@@ -79,12 +84,12 @@ int main(void) {
    GuiSetStyle(DEFAULT, TEXT_SIZE, 18);
    GuiSetStyle(LISTVIEW, LIST_ITEMS_HEIGHT, 30);
 
-   Persona_limpiar(&borrador);
+   form = Formulario_vacio();
    Cargar_ejemplos(&lista);
 
    while (!WindowShouldClose()) {
-      cantidad = Lista_nombres(lista, nombres, MAX_VISTA);
-      elegida  = Lista_obtener(lista, seleccion);   /* NULL si no hay */
+      cantidad      = Lista_nombres(lista, nombres, MAX_VISTA);
+      hay_seleccion = seleccion >= 0 && seleccion < Lista_contar(lista);
 
       BeginDrawing();
          ClearBackground(RAYWHITE);
@@ -93,63 +98,73 @@ int main(void) {
          /* ---- Panel izquierdo: búsqueda y lista ---- */
          GuiGroupBox((Rectangle){ 20, 20, 300, 470 },
                      TextFormat("Contactos (%d)", Lista_contar(lista)));
-         if (GuiTextBox((Rectangle){ 35, 40, 170, 32 }, busqueda, TAM_BUSQUEDA,
-                        campo_activo == CAMPO_BUSQUEDA))
-            Alternar_campo(&campo_activo, CAMPO_BUSQUEDA);
          if (GuiButton((Rectangle){ 215, 40, 90, 32 }, "Buscar")) {
-            campo_activo = SIN_CAMPO;
-            seleccion = Lista_buscar(lista, busqueda);
-            if (seleccion >= 0) Poner_mensaje(mensaje, "Persona encontrada", &error, false);
-            else                Poner_mensaje(mensaje, "No se encontró ese nombre", &error, true);
+            form.campo_activo = SIN_CAMPO;
+            seleccion = Lista_buscar(lista, form.busqueda);
+            error = seleccion < 0;
+            TextCopy(mensaje, error ? "No se encontró ese nombre" : "Persona encontrada");
          }
 
          GuiListViewEx((Rectangle){ 35, 85, 270, 340 }, nombres, cantidad,
                        &scroll, &seleccion, &foco);
 
          if (GuiButton((Rectangle){ 35, 440, 130, 36 }, "Editar")) {
-            if (elegida != NULL) {
-               borrador = *elegida;               /* Copia al formulario */
-               Poner_mensaje(mensaje, "Modifique los datos y pulse Guardar cambios",
-                             &error, false);
+            if (hay_seleccion) {
+               form.p = Lista_obtener(lista, seleccion);   /* Copia al formulario */
+               error  = false;
+               TextCopy(mensaje, "Modifique los datos y pulse Guardar cambios");
             } else {
-               Poner_mensaje(mensaje, "Seleccione una persona de la lista", &error, true);
+               error = true;
+               TextCopy(mensaje, "Seleccione una persona de la lista");
             }
          }
          if (GuiButton((Rectangle){ 175, 440, 130, 36 }, "Eliminar")) {
-            if (elegida != NULL) confirmar_borrado = true;
-            else Poner_mensaje(mensaje, "Seleccione una persona de la lista", &error, true);
+            if (hay_seleccion) {
+               confirmar_borrado = true;
+            } else {
+               error = true;
+               TextCopy(mensaje, "Seleccione una persona de la lista");
+            }
          }
 
          /* ---- Panel derecho: ficha y formulario ---- */
-         Dibujar_ficha(elegida);
-         Dibujar_formulario(&borrador, &campo_activo);
+         Dibujar_ficha(Lista_obtener(lista, seleccion), hay_seleccion);
+         form = Dibujar_formulario(form);
 
          if (GuiButton((Rectangle){ 360, 440, 170, 36 }, "Agregar")) {
-            campo_activo = SIN_CAMPO;
-            if (!Persona_validar(&borrador, mensaje, TAM_MENSAJE)) {
+            form.campo_activo = SIN_CAMPO;
+            resultado = Persona_validar(form.p);
+            if (resultado != VALIDA) {
                error = true;
-            } else if (Lista_insertar_final(&lista, &borrador)) {
+               TextCopy(mensaje, MENSAJES_VALIDACION[resultado]);
+            } else if (Lista_insertar_final(&lista, form.p)) {
                seleccion = Lista_contar(lista) - 1;   /* El nuevo es el último */
-               Persona_limpiar(&borrador);
-               Poner_mensaje(mensaje, "Persona agregada", &error, false);
+               form.p    = Persona_vacia();
+               error     = false;
+               TextCopy(mensaje, "Persona agregada");
             } else {
-               Poner_mensaje(mensaje, "Error: no hay memoria", &error, true);
+               error = true;
+               TextCopy(mensaje, "Error: no hay memoria");
             }
          }
          if (GuiButton((Rectangle){ 545, 440, 200, 36 }, "Guardar cambios")) {
-            campo_activo = SIN_CAMPO;
-            if (elegida == NULL) {
-               Poner_mensaje(mensaje, "Seleccione una persona de la lista", &error, true);
-            } else if (Persona_validar(&borrador, mensaje, TAM_MENSAJE)) {
-               *elegida = borrador;   /* Se escribe dentro del nodo */
-               Poner_mensaje(mensaje, "Cambios guardados", &error, false);
-            } else {
+            form.campo_activo = SIN_CAMPO;
+            resultado = Persona_validar(form.p);
+            if (!hay_seleccion) {
                error = true;
+               TextCopy(mensaje, "Seleccione una persona de la lista");
+            } else if (resultado != VALIDA) {
+               error = true;
+               TextCopy(mensaje, MENSAJES_VALIDACION[resultado]);
+            } else {
+               Lista_actualizar(lista, seleccion, form.p);
+               error = false;
+               TextCopy(mensaje, "Cambios guardados");
             }
          }
          if (GuiButton((Rectangle){ 760, 440, 170, 36 }, "Limpiar")) {
-            campo_activo = SIN_CAMPO;
-            Persona_limpiar(&borrador);
+            form.p            = Persona_vacia();
+            form.campo_activo = SIN_CAMPO;
          }
 
          GuiUnlock();
@@ -164,7 +179,8 @@ int main(void) {
             if (respuesta == 1) {
                Lista_eliminar(&lista, seleccion);
                seleccion = -1;
-               Poner_mensaje(mensaje, "Persona eliminada", &error, false);
+               error     = false;
+               TextCopy(mensaje, "Persona eliminada");
             }
             if (respuesta >= 0) confirmar_borrado = false;
          }
@@ -181,110 +197,100 @@ int main(void) {
  * Función:      Cargar_ejemplos
  * Propósito:    Insertar tres personas de prueba en la lista.
  * Args ent/sal: cabeza_p: dirección del puntero cabeza de la lista
+ * Notas:        Recibe un puntero porque trabaja con la lista enlazada.
  */
 void Cargar_ejemplos(Nodo **cabeza_p) {
-   Persona p;
-
-   Crear_persona(&p, "Ana Torres", 19, "987654321", "Av. Universitaria 1801, Lima");
-   Lista_insertar_final(cabeza_p, &p);
-   Crear_persona(&p, "Luis Quispe", 20, "912345678", "Jr. Amazonas 345, Cercado de Lima");
-   Lista_insertar_final(cabeza_p, &p);
-   Crear_persona(&p, "María Huamán", 22, "945678123", "Calle Los Pinos 120, San Miguel");
-   Lista_insertar_final(cabeza_p, &p);
+   Lista_insertar_final(cabeza_p, Persona_crear("Ana Torres", 19, "987654321",
+                                                "Av. Universitaria 1801, Lima"));
+   Lista_insertar_final(cabeza_p, Persona_crear("Luis Quispe", 20, "912345678",
+                                                "Jr. Amazonas 345, Cercado de Lima"));
+   Lista_insertar_final(cabeza_p, Persona_crear("María Huamán", 22, "945678123",
+                                                "Calle Los Pinos 120, San Miguel"));
 }  /* Cargar_ejemplos */
 
 
 /*-------------------------------------------------------------------
- * Función:      Crear_persona
- * Propósito:    Llenar los campos de una persona.
- * Args entrada: nombre, edad, telefono, direccion
- * Args salida:  p: puntero a la persona que se llena
- * Notas:        snprintf copia el texto sin pasarse del tamaño del
- *               arreglo destino.
+ * Función:      Formulario_vacio
+ * Propósito:    Crear un formulario sin datos y sin campo activo.
+ * Valor retorno: el formulario vacío
  */
-void Crear_persona(Persona *p, const char *nombre, int edad,
-                   const char *telefono, const char *direccion) {
-   snprintf(p->nombre,    TAM_NOMBRE,    "%s", nombre);
-   p->edad = edad;
-   snprintf(p->telefono,  TAM_TELEFONO,  "%s", telefono);
-   snprintf(p->direccion, TAM_DIRECCION, "%s", direccion);
-}  /* Crear_persona */
+Formulario Formulario_vacio(void) {
+   Formulario f;
+
+   f.p            = Persona_vacia();
+   f.busqueda[0]  = '\0';
+   f.campo_activo = SIN_CAMPO;
+   return f;
+}  /* Formulario_vacio */
+
+
+/*-------------------------------------------------------------------
+ * Función:      Dibujar_formulario
+ * Propósito:    Dibujar el cuadro de búsqueda y los campos de una
+ *               persona, y guardar lo que el usuario escribe.
+ * Args entrada: f: copia del formulario actual
+ * Valor retorno: el formulario con los cambios del usuario
+ */
+Formulario Dibujar_formulario(Formulario f) {
+   if (GuiTextBox((Rectangle){ 35, 40, 170, 32 }, f.busqueda, TAM_NOMBRE,
+                  f.campo_activo == CAMPO_BUSQUEDA))
+      f.campo_activo = Alternar_campo(f.campo_activo, CAMPO_BUSQUEDA);
+
+   GuiGroupBox((Rectangle){ 340, 210, 600, 215 }, "Formulario");
+
+   GuiLabel((Rectangle){ 360, 230, 110, 32 }, "Nombre:");
+   if (GuiTextBox((Rectangle){ 470, 230, 450, 32 }, f.p.nombre, TAM_NOMBRE,
+                  f.campo_activo == CAMPO_NOMBRE))
+      f.campo_activo = Alternar_campo(f.campo_activo, CAMPO_NOMBRE);
+
+   GuiLabel((Rectangle){ 360, 277, 110, 32 }, "Edad:");
+   if (GuiValueBox((Rectangle){ 470, 277, 100, 32 }, NULL, &f.p.edad, 0,
+                   EDAD_MAXIMA, f.campo_activo == CAMPO_EDAD))
+      f.campo_activo = Alternar_campo(f.campo_activo, CAMPO_EDAD);
+
+   GuiLabel((Rectangle){ 360, 324, 110, 32 }, "Teléfono:");
+   if (GuiTextBox((Rectangle){ 470, 324, 450, 32 }, f.p.telefono, TAM_TELEFONO,
+                  f.campo_activo == CAMPO_TELEFONO))
+      f.campo_activo = Alternar_campo(f.campo_activo, CAMPO_TELEFONO);
+
+   GuiLabel((Rectangle){ 360, 371, 110, 32 }, "Dirección:");
+   if (GuiTextBox((Rectangle){ 470, 371, 450, 32 }, f.p.direccion, TAM_DIRECCION,
+                  f.campo_activo == CAMPO_DIRECCION))
+      f.campo_activo = Alternar_campo(f.campo_activo, CAMPO_DIRECCION);
+
+   return f;
+}  /* Dibujar_formulario */
 
 
 /*-------------------------------------------------------------------
  * Función:      Dibujar_ficha
  * Propósito:    Mostrar los datos de la persona seleccionada.
- * Args entrada: p: puntero a la persona, o NULL si no hay selección
+ * Args entrada: p:             copia de la persona
+ *               hay_seleccion: false si no hay nadie seleccionado
  */
-void Dibujar_ficha(const Persona *p) {
+void Dibujar_ficha(Persona p, bool hay_seleccion) {
    GuiPanel((Rectangle){ 340, 20, 600, 170 }, "Ficha de la persona");
 
-   if (p == NULL) {
+   if (!hay_seleccion) {
       GuiLabel((Rectangle){ 360, 70, 560, 24 }, "Seleccione una persona de la lista");
       return;
    }
-   GuiLabel((Rectangle){ 360,  60, 560, 24 }, TextFormat("Nombre:     %s", p->nombre));
-   GuiLabel((Rectangle){ 360,  90, 560, 24 }, TextFormat("Edad:       %d años", p->edad));
-   GuiLabel((Rectangle){ 360, 120, 560, 24 }, TextFormat("Teléfono:   %s", p->telefono));
-   GuiLabel((Rectangle){ 360, 150, 560, 24 }, TextFormat("Dirección:  %s", p->direccion));
+   GuiLabel((Rectangle){ 360,  60, 560, 24 }, TextFormat("Nombre:     %s", p.nombre));
+   GuiLabel((Rectangle){ 360,  90, 560, 24 }, TextFormat("Edad:       %d años", p.edad));
+   GuiLabel((Rectangle){ 360, 120, 560, 24 }, TextFormat("Teléfono:   %s", p.telefono));
+   GuiLabel((Rectangle){ 360, 150, 560, 24 }, TextFormat("Dirección:  %s", p.direccion));
 }  /* Dibujar_ficha */
-
-
-/*-------------------------------------------------------------------
- * Función:      Dibujar_formulario
- * Propósito:    Dibujar los campos de una persona y guardar en el
- *               borrador lo que el usuario escribe.
- * Args ent/sal: borrador:       puntero a la persona del formulario
- *               campo_activo_p: puntero al campo en modo edición
- */
-void Dibujar_formulario(Persona *borrador, int *campo_activo_p) {
-   GuiGroupBox((Rectangle){ 340, 210, 600, 215 }, "Formulario");
-
-   GuiLabel((Rectangle){ 360, 230, 110, 32 }, "Nombre:");
-   if (GuiTextBox((Rectangle){ 470, 230, 450, 32 }, borrador->nombre, TAM_NOMBRE,
-                  *campo_activo_p == CAMPO_NOMBRE))
-      Alternar_campo(campo_activo_p, CAMPO_NOMBRE);
-
-   GuiLabel((Rectangle){ 360, 277, 110, 32 }, "Edad:");
-   if (GuiValueBox((Rectangle){ 470, 277, 100, 32 }, NULL, &borrador->edad, 0,
-                   EDAD_MAXIMA, *campo_activo_p == CAMPO_EDAD))
-      Alternar_campo(campo_activo_p, CAMPO_EDAD);
-
-   GuiLabel((Rectangle){ 360, 324, 110, 32 }, "Teléfono:");
-   if (GuiTextBox((Rectangle){ 470, 324, 450, 32 }, borrador->telefono, TAM_TELEFONO,
-                  *campo_activo_p == CAMPO_TELEFONO))
-      Alternar_campo(campo_activo_p, CAMPO_TELEFONO);
-
-   GuiLabel((Rectangle){ 360, 371, 110, 32 }, "Dirección:");
-   if (GuiTextBox((Rectangle){ 470, 371, 450, 32 }, borrador->direccion, TAM_DIRECCION,
-                  *campo_activo_p == CAMPO_DIRECCION))
-      Alternar_campo(campo_activo_p, CAMPO_DIRECCION);
-}  /* Dibujar_formulario */
 
 
 /*-------------------------------------------------------------------
  * Función:      Alternar_campo
  * Propósito:    Activar un campo, o desactivarlo si ya estaba activo.
- * Args entrada: campo: campo sobre el que se hizo clic
- * Args ent/sal: campo_activo_p: puntero al campo activo
+ * Args entrada: campo_activo: campo activo actual
+ *               campo:        campo sobre el que se hizo clic
+ * Valor retorno: el nuevo campo activo
  */
-void Alternar_campo(int *campo_activo_p, int campo) {
-   if (*campo_activo_p == campo)
-      *campo_activo_p = SIN_CAMPO;
-   else
-      *campo_activo_p = campo;
+int Alternar_campo(int campo_activo, int campo) {
+   if (campo_activo == campo)
+      return SIN_CAMPO;
+   return campo;
 }  /* Alternar_campo */
-
-
-/*-------------------------------------------------------------------
- * Función:      Poner_mensaje
- * Propósito:    Escribir el mensaje de la barra de estado.
- * Args entrada: texto:    mensaje nuevo
- *               es_error: true si el mensaje informa un error
- * Args salida:  mensaje:  arreglo de TAM_MENSAJE caracteres
- *               error_p:  puntero a la marca de error
- */
-void Poner_mensaje(char mensaje[], const char *texto, bool *error_p, bool es_error) {
-   snprintf(mensaje, TAM_MENSAJE, "%s", texto);
-   *error_p = es_error;
-}  /* Poner_mensaje */
