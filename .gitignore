@@ -3,11 +3,11 @@
 # ------------------------------------------------------------------
 
 # Ejecutables de los tutoriales (Linux)
-T01_hola_mundo/hola_mundo
-T02_botones_eventos/contador
-T03_controles_entrada/controles
-T04_formulario_persona/formulario
-T05_mini_agenda/mini_agenda
+raylib-raygui/T01_hola_mundo/hola_mundo
+raylib-raygui/T02_botones_eventos/contador
+raylib-raygui/T03_controles_entrada/controles
+raylib-raygui/T04_formulario_persona/formulario
+raylib-raygui/T05_mini_agenda/mini_agenda
 
 # Binarios y archivos de compilación (Linux y Windows)
 *.exe
