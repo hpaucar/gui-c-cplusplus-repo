@@ -6,7 +6,7 @@ T05. Van de **fácil** a **difícil**. Cada uno tiene una pequeña
 debe cumplir.
 
 Puede resolverlos con la biblioteca que prefiera:
-[raylib-raygui](../raylib-raygui/), [FLTK](../FLTK/) o [GTK4](../GTK4/).
+[raylib-raygui](../lib2_raylib-raygui/), [FLTK](../lib1_FLTK/) o [GTK4](../lib3_GTK4/).
 
 | N.º | Ejercicio | Nivel | Tutoriales base | Nuevo en este ejercicio |
 |-----|-----------|-------|-----------------|-------------------------|

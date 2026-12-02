@@ -6,7 +6,7 @@ pequeña y rápida, con widgets clásicos (botones, cuadros de texto,
 listas) que se ven iguales en Linux y Windows.
 
 Son las **mismas cinco aplicaciones** de la carpeta
-[raylib-raygui](../raylib-raygui/) y de [GTK4](../GTK4/), para que cada
+[raylib-raygui](../lib2_raylib-raygui/) y de [GTK4](../lib3_GTK4/), para que cada
 estudiante elija la biblioteca que le resulte más cómoda.
 
 ## FLTK es C++, pero aquí lo usamos de forma estructurada
@@ -73,7 +73,7 @@ Ejemplo con T01 (los demás son iguales, ver el `README.md` de cada carpeta):
 **Ubuntu Linux**
 
 ```bash
-cd FLTK/T01_hola_mundo
+cd lib1_FLTK/T01_hola_mundo
 g++ -Wall -o hola_mundo hola_mundo.cpp $(fltk-config --cxxflags --ldflags)
 ./hola_mundo
 ```
@@ -81,7 +81,7 @@ g++ -Wall -o hola_mundo hola_mundo.cpp $(fltk-config --cxxflags --ldflags)
 **Windows (PowerShell)**
 
 ```powershell
-cd FLTK\T01_hola_mundo
+cd lib1_FLTK\T01_hola_mundo
 g++ -Wall -o hola_mundo.exe hola_mundo.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\hola_mundo.exe
 ```

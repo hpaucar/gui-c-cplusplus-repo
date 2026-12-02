@@ -5,7 +5,7 @@ la biblioteca del escritorio GNOME. Está escrita en **C** y sus
 ventanas se ven modernas, con el estilo del sistema.
 
 Son las **mismas cinco aplicaciones** de la carpeta
-[raylib-raygui](../raylib-raygui/) y de [FLTK](../FLTK/), para que cada
+[raylib-raygui](../lib2_raylib-raygui/) y de [FLTK](../lib1_FLTK/), para que cada
 estudiante elija la biblioteca que le resulte más cómoda.
 
 ## Ideas comunes a los cinco tutoriales
@@ -67,7 +67,7 @@ Ejemplo con T01 (los demás son iguales, ver el `README.md` de cada carpeta):
 **Ubuntu Linux**
 
 ```bash
-cd GTK4/T01_hola_mundo
+cd lib3_GTK4/T01_hola_mundo
 gcc -Wall -o hola_mundo hola_mundo.c $(pkg-config --cflags --libs gtk4)
 ./hola_mundo
 ```
@@ -75,7 +75,7 @@ gcc -Wall -o hola_mundo hola_mundo.c $(pkg-config --cflags --libs gtk4)
 **Windows (PowerShell)**
 
 ```powershell
-cd GTK4\T01_hola_mundo
+cd lib3_GTK4\T01_hola_mundo
 $gtk = (pkg-config --cflags --libs gtk4) -split ' '
 gcc -Wall -o hola_mundo.exe hola_mundo.c $gtk
 .\hola_mundo.exe

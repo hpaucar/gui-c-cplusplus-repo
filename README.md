@@ -10,9 +10,9 @@ distintas. Cada estudiante elige la que le resulte más cómoda.
 
 | Carpeta | Lenguaje | Biblioteca | Estilo de programa |
 |---------|----------|------------|--------------------|
-| [raylib-raygui](raylib-raygui/) | C (C99) | raylib 5.5 + raygui 4.0 | Ciclo que dibuja 60 veces por segundo |
-| [FLTK](FLTK/) | C++ en estilo estructurado | FLTK 1.3 / 1.4 | Eventos y *callbacks*, posiciones (x, y) |
-| [GTK4](GTK4/) | C | GTK 4.12 o más nuevo | Eventos y *callbacks*, cajas y rejillas |
+| [FLTK](lib1_FLTK/) | C++ en estilo estructurado | FLTK 1.3 / 1.4 | Eventos y *callbacks*, posiciones (x, y) |
+| [raylib-raygui](lib2_raylib-raygui/) | C (C99) | raylib 5.5 + raygui 4.0 | Ciclo que dibuja 60 veces por segundo |
+| [GTK4](lib3_GTK4/) | C | GTK 4.12 o más nuevo | Eventos y *callbacks*, cajas y rejillas |
 
 ## Los cinco tutoriales (en cada carpeta)
 
@@ -26,7 +26,7 @@ distintas. Cada estudiante elige la que le resulte más cómoda.
 
 ## Ejercicios
 
-En [ejercicios-GUI](ejercicios-GUI/) hay **5 ejercicios** con lógica de
+En [ejercicios-GUI](zejercicios-GUI/) hay **5 ejercicios** con lógica de
 negocio, de fácil a difícil (control de aforo, nota final, boleta de
 venta, cuenta de ahorros y biblioteca con lista enlazada). Se resuelven
 con cualquiera de las tres bibliotecas.

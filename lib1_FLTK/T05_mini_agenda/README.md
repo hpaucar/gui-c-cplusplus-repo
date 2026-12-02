@@ -40,7 +40,7 @@ Con make: `make run` en Ubuntu, `mingw32-make run` en Windows.
 
 ### 1. La lógica es la misma de la versión raylib
 
-`agenda.cpp` es el mismo código C de `raylib-raygui/T05_mini_agenda/agenda.c`.
+`agenda.cpp` es el mismo código C de `lib2_raylib-raygui/T05_mini_agenda/agenda.c`.
 Solo cambia una línea, porque en C++ el resultado de `malloc` se convierte:
 
 ```cpp

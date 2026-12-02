@@ -41,7 +41,7 @@ Con make: `make run` en Ubuntu, `mingw32-make run` en Windows.
 
 ### 1. La lógica es la misma de la versión raylib
 
-`agenda.c` es el mismo archivo de `raylib-raygui/T05_mini_agenda/agenda.c`
+`agenda.c` es el mismo archivo de `lib2_raylib-raygui/T05_mini_agenda/agenda.c`
 (sin `Lista_nombres`, que solo necesitaba raygui). Vea el `README.md` de
 la versión raylib para la explicación completa de la lista enlazada.
 

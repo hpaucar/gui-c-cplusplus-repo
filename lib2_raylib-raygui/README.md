@@ -84,7 +84,7 @@ Entre a la carpeta del tutorial. Por ejemplo, para T01:
 **Ubuntu Linux**
 
 ```bash
-cd raylib-raygui/T01_hola_mundo
+cd lib2_raylib-raygui/T01_hola_mundo
 gcc -Wall -std=c99 -I../lib -o hola_mundo hola_mundo.c -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 ./hola_mundo
 ```
@@ -92,7 +92,7 @@ gcc -Wall -std=c99 -I../lib -o hola_mundo hola_mundo.c -lraylib -lGL -lm -lpthre
 **Windows (PowerShell)**
 
 ```powershell
-cd raylib-raygui/T01_hola_mundo
+cd lib2_raylib-raygui/T01_hola_mundo
 gcc -Wall -std=c99 -I../lib -I C:\raylib\raylib\src -o hola_mundo.exe hola_mundo.c -L C:\raylib\raylib\src -lraylib -lopengl32 -lgdi32 -lwinmm
 .\hola_mundo.exe
 ```
