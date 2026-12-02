@@ -1,8 +1,56 @@
-hola_mundo
-contador
-controles
-formulario
-mini_agenda
+# ------------------------------------------------------------------
+# .gitignore - archivos que NO se suben al repositorio
+# ------------------------------------------------------------------
+
+# Ejecutables de los tutoriales (Linux)
+T01_hola_mundo/hola_mundo
+T02_botones_eventos/contador
+T03_controles_entrada/controles
+T04_formulario_persona/formulario
+T05_mini_agenda/mini_agenda
+
+# Binarios y archivos de compilación (Linux y Windows)
 *.exe
+*.out
 *.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.pdb
+*.ilk
+*.dSYM/
+build/
+bin/
+obj/
+core
+core.*
+vgcore.*
+
+# Capturas que genera raylib con F12 (las capturas de los README se
+# llaman captura.png y sí se suben)
 screenshot*.png
+
+# Editores e IDEs
+*.sublime-workspace
+*.sublime-project
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+
+# Basura del sistema operativo
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.Trash-*/
+.directory
