@@ -10,7 +10,7 @@ Abrir una ventana, mostrar texto y responder al clic de un **botón** con un *ca
 
 | Archivo | Contenido |
 |---------|-----------|
-| `hola_mundo.cxx` | Programa completo |
+| `hola_mundo.cpp` | Programa completo |
 | `Makefile` | Compilación con `make` |
 
 ## Compilar y ejecutar
@@ -18,7 +18,7 @@ Abrir una ventana, mostrar texto y responder al clic de un **botón** con un *ca
 **Ubuntu Linux (terminal)**
 
 ```bash
-g++ -Wall -o hola_mundo hola_mundo.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o hola_mundo hola_mundo.cpp $(fltk-config --cxxflags --ldflags)
 ./hola_mundo
 ```
 
@@ -26,7 +26,7 @@ g++ -Wall -o hola_mundo hola_mundo.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -Wall -o hola_mundo.exe hola_mundo.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o hola_mundo.exe hola_mundo.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\hola_mundo.exe
 ```
 

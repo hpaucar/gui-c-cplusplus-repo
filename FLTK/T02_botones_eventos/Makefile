@@ -8,7 +8,7 @@
 # Windows (PowerShell + MSYS2): use mingw32-make en lugar de make.
 
 PROG     = contador
-SRCS     = contador.cxx
+SRCS     = contador.cpp
 CXX      = g++
 CXXFLAGS = -Wall
 

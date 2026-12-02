@@ -11,7 +11,7 @@ estudiante elija la biblioteca que le resulte más cómoda.
 
 ## FLTK es C++, pero aquí lo usamos de forma estructurada
 
-FLTK solo existe para C++. Los programas usan archivos `.cxx` y se
+FLTK solo existe para C++. Los programas usan archivos `.cpp` y se
 compilan con `g++`, pero están escritos como en C:
 
 - **No se crean clases.** Solo funciones, variables, arreglos y `struct`.
@@ -74,7 +74,7 @@ Ejemplo con T01 (los demás son iguales, ver el `README.md` de cada carpeta):
 
 ```bash
 cd FLTK/T01_hola_mundo
-g++ -Wall -o hola_mundo hola_mundo.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o hola_mundo hola_mundo.cpp $(fltk-config --cxxflags --ldflags)
 ./hola_mundo
 ```
 
@@ -82,7 +82,7 @@ g++ -Wall -o hola_mundo hola_mundo.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 cd FLTK\T01_hola_mundo
-g++ -Wall -o hola_mundo.exe hola_mundo.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o hola_mundo.exe hola_mundo.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\hola_mundo.exe
 ```
 

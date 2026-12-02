@@ -1,13 +1,13 @@
-/* Archivo:   hola_mundo.cxx
+/* Archivo:   hola_mundo.cpp
  *
  * Propósito: Primer programa con FLTK. Abre una ventana con el texto
  *            "¡Hola Mundo!", una etiqueta (Fl_Box) y un botón
  *            (Fl_Button) que muestra u oculta un saludo.
  *
  * Compilar:  Ubuntu Linux (terminal):
- *               g++ -Wall -o hola_mundo hola_mundo.cxx $(fltk-config --cxxflags --ldflags)
+ *               g++ -Wall -o hola_mundo hola_mundo.cpp $(fltk-config --cxxflags --ldflags)
  *            Windows (PowerShell, FLTK instalado con MSYS2 en C:\msys64):
- *               g++ -Wall -o hola_mundo.exe hola_mundo.cxx -mwindows -lfltk `
+ *               g++ -Wall -o hola_mundo.exe hola_mundo.cpp -mwindows -lfltk `
  *                   -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
  *            En ambos sistemas también funciona: make
  * Uso:       Ubuntu:  ./hola_mundo

@@ -8,7 +8,7 @@
 # Windows (PowerShell + MSYS2): use mingw32-make en lugar de make.
 
 PROG     = controles
-SRCS     = controles.cxx
+SRCS     = controles.cpp
 CXX      = g++
 CXXFLAGS = -Wall
 

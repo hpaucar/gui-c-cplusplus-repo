@@ -8,7 +8,7 @@
 # Windows (PowerShell + MSYS2): use mingw32-make en lugar de make.
 
 PROG     = formulario
-SRCS     = formulario.cxx
+SRCS     = formulario.cpp
 CXX      = g++
 CXXFLAGS = -Wall
 

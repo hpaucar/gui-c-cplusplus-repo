@@ -10,7 +10,7 @@ Responder a clics y teclas, y cambiar una variable con funciones que reciben **v
 
 | Archivo | Contenido |
 |---------|-----------|
-| `contador.cxx` | Contador con botones, atajos de teclado y confirmación |
+| `contador.cpp` | Contador con botones, atajos de teclado y confirmación |
 | `Makefile` | Compilación con `make` |
 
 ## Compilar y ejecutar
@@ -18,7 +18,7 @@ Responder a clics y teclas, y cambiar una variable con funciones que reciben **v
 **Ubuntu Linux (terminal)**
 
 ```bash
-g++ -Wall -o contador contador.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o contador contador.cpp $(fltk-config --cxxflags --ldflags)
 ./contador
 ```
 
@@ -26,7 +26,7 @@ g++ -Wall -o contador contador.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -Wall -o contador.exe contador.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o contador.exe contador.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\contador.exe
 ```
 

@@ -1,4 +1,4 @@
-/* Archivo:   formulario.cxx
+/* Archivo:   formulario.cpp
  *
  * Propósito: Formulario para capturar los datos de UNA persona
  *            (nombre, edad, teléfono y dirección) con widgets de FLTK.
@@ -7,9 +7,9 @@
  *            paso previo a la mini agenda (T05).
  *
  * Compilar:  Ubuntu Linux (terminal):
- *               g++ -Wall -o formulario formulario.cxx $(fltk-config --cxxflags --ldflags)
+ *               g++ -Wall -o formulario formulario.cpp $(fltk-config --cxxflags --ldflags)
  *            Windows (PowerShell, FLTK instalado con MSYS2 en C:\msys64):
- *               g++ -Wall -o formulario.exe formulario.cxx -mwindows -lfltk `
+ *               g++ -Wall -o formulario.exe formulario.cpp -mwindows -lfltk `
  *                   -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
  *            En ambos sistemas también funciona: make
  * Uso:       Ubuntu:  ./formulario

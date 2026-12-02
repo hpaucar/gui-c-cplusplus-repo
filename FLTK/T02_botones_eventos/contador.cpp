@@ -1,4 +1,4 @@
-/* Archivo:   contador.cxx
+/* Archivo:   contador.cpp
  *
  * Propósito: Manejar eventos con botones de FLTK y con el teclado.
  *            Un contador entero se modifica con los botones "+1", "-1"
@@ -6,9 +6,9 @@
  *            reiniciar se pide confirmación con fl_choice.
  *
  * Compilar:  Ubuntu Linux (terminal):
- *               g++ -Wall -o contador contador.cxx $(fltk-config --cxxflags --ldflags)
+ *               g++ -Wall -o contador contador.cpp $(fltk-config --cxxflags --ldflags)
  *            Windows (PowerShell, FLTK instalado con MSYS2 en C:\msys64):
- *               g++ -Wall -o contador.exe contador.cxx -mwindows -lfltk `
+ *               g++ -Wall -o contador.exe contador.cpp -mwindows -lfltk `
  *                   -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
  *            En ambos sistemas también funciona: make
  * Uso:       Ubuntu:  ./contador

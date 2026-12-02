@@ -10,7 +10,7 @@ Capturar los datos de **una** persona, validarlos y mostrarlos en una ficha. Es 
 
 | Archivo | Contenido |
 |---------|-----------|
-| `formulario.cxx` | Formulario, validación y ficha |
+| `formulario.cpp` | Formulario, validación y ficha |
 | `Makefile` | Compilación con `make` |
 
 ## Compilar y ejecutar
@@ -18,7 +18,7 @@ Capturar los datos de **una** persona, validarlos y mostrarlos en una ficha. Es 
 **Ubuntu Linux (terminal)**
 
 ```bash
-g++ -Wall -o formulario formulario.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o formulario formulario.cpp $(fltk-config --cxxflags --ldflags)
 ./formulario
 ```
 
@@ -26,7 +26,7 @@ g++ -Wall -o formulario formulario.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -Wall -o formulario.exe formulario.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o formulario.exe formulario.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\formulario.exe
 ```
 

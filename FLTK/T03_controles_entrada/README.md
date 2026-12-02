@@ -10,7 +10,7 @@ Conocer los widgets de entrada de FLTK, guardar sus valores en un `struct` y dib
 
 | Archivo | Contenido |
 |---------|-----------|
-| `controles.cxx` | Panel de controles y vista previa de una figura |
+| `controles.cpp` | Panel de controles y vista previa de una figura |
 | `Makefile` | Compilación con `make` |
 
 ## Compilar y ejecutar
@@ -18,7 +18,7 @@ Conocer los widgets de entrada de FLTK, guardar sus valores en un `struct` y dib
 **Ubuntu Linux (terminal)**
 
 ```bash
-g++ -Wall -o controles controles.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o controles controles.cpp $(fltk-config --cxxflags --ldflags)
 ./controles
 ```
 
@@ -26,7 +26,7 @@ g++ -Wall -o controles controles.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -Wall -o controles.exe controles.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o controles.exe controles.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\controles.exe
 ```
 

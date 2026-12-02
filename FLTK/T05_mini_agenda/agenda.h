@@ -4,8 +4,8 @@
  *            agenda: el struct Persona, el nodo de la lista enlazada
  *            simple y las operaciones sobre la lista.
  *
- * Compilar:  Este archivo no se compila solo. Lo incluyen agenda.cxx y
- *            main.cxx con:  #include "agenda.h"
+ * Compilar:  Este archivo no se compila solo. Lo incluyen agenda.cpp y
+ *            main.cpp con:  #include "agenda.h"
  *
  * Notas:
  * 1.  Los PUNTEROS se usan solo en la lista enlazada (funciones

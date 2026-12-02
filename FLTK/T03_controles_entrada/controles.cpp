@@ -1,4 +1,4 @@
-/* Archivo:   controles.cxx
+/* Archivo:   controles.cpp
  *
  * Propósito: Conocer los widgets de entrada de FLTK. El panel de la
  *            izquierda tiene controles (Fl_Input, Fl_Hor_Value_Slider,
@@ -7,9 +7,9 @@
  *            los valores elegidos.
  *
  * Compilar:  Ubuntu Linux (terminal):
- *               g++ -Wall -o controles controles.cxx $(fltk-config --cxxflags --ldflags)
+ *               g++ -Wall -o controles controles.cpp $(fltk-config --cxxflags --ldflags)
  *            Windows (PowerShell, FLTK instalado con MSYS2 en C:\msys64):
- *               g++ -Wall -o controles.exe controles.cxx -mwindows -lfltk `
+ *               g++ -Wall -o controles.exe controles.cpp -mwindows -lfltk `
  *                   -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
  *            En ambos sistemas también funciona: make
  * Uso:       Ubuntu:  ./controles

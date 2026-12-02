@@ -1,15 +1,15 @@
-/* Archivo:   main.cxx
+/* Archivo:   main.cpp
  *
  * Propósito: Interfaz gráfica de la mini agenda con FLTK. Muestra la
  *            lista de contactos (Fl_Hold_Browser), la ficha de la
  *            persona seleccionada y un formulario para agregar, editar
  *            y eliminar personas. Los datos se guardan en una lista
- *            enlazada simple (ver agenda.h y agenda.cxx).
+ *            enlazada simple (ver agenda.h y agenda.cpp).
  *
  * Compilar:  Ubuntu Linux (terminal):
- *               g++ -Wall -o mini_agenda main.cxx agenda.cxx $(fltk-config --cxxflags --ldflags)
+ *               g++ -Wall -o mini_agenda main.cpp agenda.cpp $(fltk-config --cxxflags --ldflags)
  *            Windows (PowerShell, FLTK instalado con MSYS2 en C:\msys64):
- *               g++ -Wall -o mini_agenda.exe main.cxx agenda.cxx -mwindows -lfltk `
+ *               g++ -Wall -o mini_agenda.exe main.cpp agenda.cpp -mwindows -lfltk `
  *                   -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
  *            En ambos sistemas también funciona: make
  * Uso:       Ubuntu:  ./mini_agenda
@@ -22,8 +22,8 @@
  * Notas:
  * 1.  La lista vive en la variable global "lista" (Nodo *). Al
  *     principio vale NULL: la agenda está vacía.
- * 2.  main.cxx solo se ocupa de la INTERFAZ. Toda operación sobre los
- *     datos se hace llamando a las funciones Lista_... de agenda.cxx.
+ * 2.  main.cpp solo se ocupa de la INTERFAZ. Toda operación sobre los
+ *     datos se hace llamando a las funciones Lista_... de agenda.cpp.
  *     Esas son las ÚNICAS funciones nuestras que reciben punteros.
  * 3.  Las demás funciones reciben valores y devuelven resultados, como
  *     en T04: Persona p = Leer_formulario();

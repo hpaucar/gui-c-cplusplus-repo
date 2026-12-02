@@ -1,11 +1,11 @@
-/* Archivo:   agenda.cxx
+/* Archivo:   agenda.cpp
  *
  * Propósito: Implementar la lógica de la mini agenda: funciones sobre
  *            una persona (por valor) y una lista enlazada simple de
  *            personas (con punteros): insertar al final, eliminar,
  *            obtener, actualizar, contar, buscar y liberar.
  *
- * Compilar:  Se compila junto con main.cxx (ver main.cxx o el README).
+ * Compilar:  Se compila junto con main.cpp (ver main.cpp o el README).
  *
  * Notas:
  * 1.  Cada nodo se crea con malloc y se destruye con free. Todo nodo

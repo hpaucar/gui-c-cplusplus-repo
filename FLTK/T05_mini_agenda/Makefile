@@ -8,7 +8,7 @@
 # Windows (PowerShell + MSYS2): use mingw32-make en lugar de make.
 
 PROG     = mini_agenda
-SRCS     = main.cxx agenda.cxx
+SRCS     = main.cpp agenda.cpp
 CXX      = g++
 CXXFLAGS = -Wall
 

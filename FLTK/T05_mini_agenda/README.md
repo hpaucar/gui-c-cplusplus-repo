@@ -13,8 +13,8 @@ Es el **único** tutorial con punteros propios, y solo en las funciones de la li
 | Archivo | Contenido |
 |---------|-----------|
 | `agenda.h` | Tipos `Persona` y `Nodo`, prototipos |
-| `agenda.cxx` | Lógica: la lista enlazada (no usa FLTK) |
-| `main.cxx` | Interfaz gráfica |
+| `agenda.cpp` | Lógica: la lista enlazada (no usa FLTK) |
+| `main.cpp` | Interfaz gráfica |
 | `Makefile` | Compilación con `make` |
 
 ## Compilar y ejecutar
@@ -22,7 +22,7 @@ Es el **único** tutorial con punteros propios, y solo en las funciones de la li
 **Ubuntu Linux (terminal)**
 
 ```bash
-g++ -Wall -o mini_agenda main.cxx agenda.cxx $(fltk-config --cxxflags --ldflags)
+g++ -Wall -o mini_agenda main.cpp agenda.cpp $(fltk-config --cxxflags --ldflags)
 ./mini_agenda
 ```
 
@@ -30,7 +30,7 @@ g++ -Wall -o mini_agenda main.cxx agenda.cxx $(fltk-config --cxxflags --ldflags)
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -Wall -o mini_agenda.exe main.cxx agenda.cxx -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
+g++ -Wall -o mini_agenda.exe main.cpp agenda.cpp -mwindows -lfltk -lole32 -luuid -lcomctl32 -lgdi32 -lws2_32 -lcomdlg32 -lwinspool -lgdiplus
 .\mini_agenda.exe
 ```
 
@@ -40,7 +40,7 @@ Con make: `make run` en Ubuntu, `mingw32-make run` en Windows.
 
 ### 1. La lógica es la misma de la versión raylib
 
-`agenda.cxx` es el mismo código C de `raylib-raygui/T05_mini_agenda/agenda.c`.
+`agenda.cpp` es el mismo código C de `raylib-raygui/T05_mini_agenda/agenda.c`.
 Solo cambia una línea, porque en C++ el resultado de `malloc` se convierte:
 
 ```cpp
