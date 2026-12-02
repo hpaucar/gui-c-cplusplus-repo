@@ -1,0 +1,78 @@
+# T02 - Botones y eventos
+
+![Captura](captura.png)
+
+## Objetivo
+
+Responder a **eventos** del ratón (botones de raygui) y del teclado, y
+modificar una variable desde una función usando un **puntero**.
+
+## Archivos
+
+| Archivo | Contenido |
+|---------|-----------|
+| `contador.c` | Contador con botones, teclado y confirmación |
+| `Makefile` | Compilación con `make` |
+
+## Compilar y ejecutar
+
+**Ubuntu Linux (terminal)**
+
+```bash
+gcc -Wall -std=c99 -I../lib -o contador contador.c -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+./contador
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$env:Path = "C:\raylib\w64devkit\bin;" + $env:Path
+gcc -Wall -std=c99 -I../lib -I C:\raylib\raylib\src -o contador.exe contador.c -L C:\raylib\raylib\src -lraylib -lopengl32 -lgdi32 -lwinmm
+.\contador.exe
+```
+
+En los dos sistemas también puede usar `make run`.
+
+## Conceptos
+
+### 1. Paso por referencia con punteros
+
+```c
+void Incrementar(int *contador_p, int maximo) {
+   if (*contador_p < maximo)
+      (*contador_p)++;
+}
+
+Incrementar(&contador, VALOR_MAXIMO);   /* Se pasa la DIRECCIÓN */
+```
+
+| Expresión | Significado |
+|-----------|-------------|
+| `&contador` | dirección de la variable `contador` |
+| `contador_p` | puntero: guarda esa dirección |
+| `*contador_p` | el valor que está en esa dirección |
+
+Si la función recibiera `int contador`, cambiaría solo una **copia** y
+el valor en `main` no cambiaría.
+
+### 2. Eventos del teclado
+
+```c
+if (IsKeyPressed(KEY_UP)) Incrementar(&contador, VALOR_MAXIMO);
+```
+
+`IsKeyPressed` es verdadero solo en el frame en que se pulsa la tecla.
+`IsKeyDown` sería verdadero mientras la tecla siga presionada.
+
+### 3. Ventana de confirmación
+
+`GuiMessageBox` devuelve `-1` mientras nadie responde, `0` si se cierra
+con la X, y `1`, `2`, ... según el botón pulsado (`"Sí;No"`).
+`GuiLock()` / `GuiUnlock()` desactivan los demás botones mientras la
+ventana está abierta.
+
+## Ejercicios
+
+1. Agregue botones "+10" y "-10".
+2. Cambie `Incrementar` para que reciba el paso: `Incrementar(&contador, 5, VALOR_MAXIMO)`.
+3. Escriba `void Intercambiar(int *a, int *b)` y úsela con dos contadores.
